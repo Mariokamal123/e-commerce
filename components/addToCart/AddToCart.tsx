@@ -11,31 +11,30 @@ import { useRouter } from 'next/navigation'
 
 
 
-export default function AddToCart({productId}:{productId:string}) {
-  let {getCart,setCartData} = useContext(CartContext)
-    const [isLoading,setIsLoading]=useState(false) 
-    const session = useSession()
-    const router= useRouter()
+export default function AddToCart({ productId }: { productId: string }) {
+  let { getCart, setCartData } = useContext(CartContext)
+  const [isLoading, setIsLoading] = useState(false)
+  const session = useSession()
+  const router = useRouter()
 
-    async function addProductToCart() {
-      if (session.status=='authenticated') {
-        setIsLoading(true)
-  const data=await addToCartAction(productId) 
-   data.status=='success'&& toast.success ('Product added to cart successfully')
-   setCartData(data)
-   setIsLoading(false)
-  }else{
-    router.push('/login')
+  async function addProductToCart() {
+    if (session.status == 'authenticated') {
+      setIsLoading(true)
+      const data = await addToCartAction(productId)
+      data.status == 'success' && toast.success('Product added to cart successfully')
+      setCartData(data)
+      setIsLoading(false)
+    } else {
+      router.push('/login')
+    }
   }
-      }
-    
-    return (
+
+  return (
     <>
-     <CardFooter className='gap-2'>
-    <Button onClick={addProductToCart} className='grow cursor-pointer'>{isLoading?<Loader className='animate-spin'/> :<ShoppingCartIcon/>}Add to Cart</Button>
-    <HeartIcon/>
-  </CardFooter>
+      <CardFooter className='gap-2'>
+        <Button onClick={addProductToCart} className='grow cursor-pointer'>{isLoading ? <Loader className='animate-spin' /> : <ShoppingCartIcon />}Add to Cart</Button>
+        <HeartIcon />
+      </CardFooter>
     </>
   )
 }
-

@@ -15,14 +15,18 @@ export default function Cart() {
        const[updatingId,setUpdatingId]=useState<string|null>(null)
        const[isClearing,setIsClearing]=useState<boolean>(false)
      
-       useEffect(() => {
-    if (cartData == null || typeof cartData.data.products?.[0]?.product === 'string') {
-      getCart();}
-      }, []);
+      //  useEffect(() => {
+    // if (cartData == null ||
+      if (typeof cartData?.data.products[0]?.product === 'string' || cartData==null){ getCart()} 
+
+    // ) {
+    //   getCart();}
+    //   }, []);
+    ;
       
-      async function removeCartItem(productid:string) {
-        setRemovingId(productid)
-         const response= await fetch('https://ecommerce.routemisr.com/api/v1/cart/'+productid,{
+      async function removeCartItem(productId:string) {
+        setRemovingId(productId)
+         const response= await fetch('https://ecommerce.routemisr.com/api/v1/cart/'+productId,{
           method:'DELETE',
           headers:{
             token:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5NDA2ZTkyNGEwYzBmMjZhNzM5MjczZSIsIm5hbWUiOiJNYXJpb2thbWFsIiwicm9sZSI6InVzZXIiLCJpYXQiOjE3NjU4MzAyOTAsImV4cCI6MTc3MzYwNjI5MH0.8vwtj0XUFCHj-_tGIIJKPg2ab_H_8LukoSfd9fM5PmQ'
@@ -36,9 +40,9 @@ export default function Cart() {
         setRemovingId(null)
       }
 
-        async function updateCartItem(productid:string,count:number) {
-        setUpdatingId(productid)
-         const response= await fetch('https://ecommerce.routemisr.com/api/v1/cart/'+productid,{
+        async function updateCartItem(productId:string,count:number) {
+        setUpdatingId(productId)
+         const response= await fetch('https://ecommerce.routemisr.com/api/v1/cart/'+productId,{
           method:'put',
           body: JSON.stringify({count}),
           headers:{
@@ -77,7 +81,9 @@ export default function Cart() {
 
   return (
     <>
-   {isLoading || !cartData || !cartData.data?.products ? (<Loading />) : cartData.numOfCartItems > 0 ?(
+   {isLoading || typeof cartData?.data.products[0]?.product ==='string'? <Loading /> : 
+    cartData?.numOfCartItems!>0 ?
+   (
   <div className="container mx-auto py-6 px-4">
       <h1 className='text-3xl font-bold tracking-tight'> shopping cart</h1>
       <p className='text-muted-foreground mt-1'>{cartData?.numOfCartItems} in your cart</p>
@@ -90,7 +96,7 @@ export default function Cart() {
           <div className='flex-1'>
             <div className='flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3'>
               <div className='' >
-                <h3 className='font-smibold text-base md:text-lg line-clamp-2'>{item.product.title}</h3>
+                <h3 className='font-semibold text-base md:text-lg line-clamp-2'>{item.product.title}</h3>
                 <p className='text-sm text-muted-foreground mt-1'>
                   {item.product.brand.name} 
                   {item.product.category.name}
@@ -104,13 +110,13 @@ export default function Cart() {
             </div>
             <div className='mt-3 flex item-center justify-between'>
               <div className='flex items-center gap-2'>
-                <Button onClick={()=>updateCartItem(item.product._id,item.count-1)} disabled={item.count==1} aria-label='decrease' className='size-8 rounded-lg border hover:bg-accent'>
+                <Button onClick={()=>updateCartItem(item.product._id,item.count-1)} disabled={item.count==1} aria-label='decrease' className='size-8 rounded-lg border hover:bg-accent hover:text-black'>
                   -
                 </Button>
                 <span className='w-6 text-center font-meduim'>
                  {updatingId==item.product._id ? <Loader className='animate-spin mx-auto'/>:item.count}
                 </span>
-                <Button aria-label='increase'onClick={()=>updateCartItem(item.product._id,item.count+1)} className='size-8 rounded-lg border hover:bg-accent'>
+                <Button aria-label='increase'onClick={()=>updateCartItem(item.product._id,item.count+1)} className='size-8 rounded-lg border hover:bg-accent hover:text-black'>
                   +
                 </Button>
                 </div>
@@ -126,6 +132,7 @@ export default function Cart() {
 
        
       </div>
+
    {/* order summary */}
     <div className='lg:col-span-1 sticky top-18'>
       <div className='rounded-xl border p-5 shadow-sm'>

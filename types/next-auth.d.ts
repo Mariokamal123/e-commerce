@@ -1,4 +1,5 @@
-import { UserResponse } from "@/interfaces"
+import NextAuth , {user}  from 'next-auth';
+
 
 
 declare module "next-auth" {

@@ -2,7 +2,7 @@ import CredentialsProvider from "next-auth/providers/credentials"
 import { FailedLoginResponse, SuccessLoginResponse } from "@/interfaces"
 import { AuthOptions } from "next-auth"
 
-export const authOptions :AuthOptions ={
+export const authOptions:AuthOptions ={
         providers:[
         CredentialsProvider({
         name:'Credential',
