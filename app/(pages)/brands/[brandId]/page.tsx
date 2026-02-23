@@ -8,7 +8,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import React from 'react'
 
-export default async function BrandDetails({ params }: { params:Params }) {
+export default async function BrandDetails({ params }: { params: Promise<Params> }) {
   const { brandId } = await params;
 
   const brandRes = await fetch(`https://ecommerce.routemisr.com/api/v1/brands/${brandId}`);

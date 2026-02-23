@@ -19,7 +19,7 @@ import { HeartIcon, ShoppingCartIcon } from 'lucide-react'
 import ProductSilder from '@/components/productSlider/productSilder'
 import AddToCart from '@/components/addToCart/AddToCart'
 
-export default async function ProductDetails({params}:{params:Params}) {
+export default async function ProductDetails({params}:{params:Promise<Params>}) {
   let{productId}=await params
   
   

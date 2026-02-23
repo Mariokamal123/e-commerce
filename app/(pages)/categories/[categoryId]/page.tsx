@@ -9,7 +9,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import React from 'react'
 
-export default async function CategoryDetails({ params }: { params:Params }) {
+export default async function CategoryDetails({ params }: { params: Promise<Params> }) {
   const { categoryId } = await params;
 
   const categoryres = await fetch(`https://ecommerce.routemisr.com/api/v1/categories/${categoryId}`);
