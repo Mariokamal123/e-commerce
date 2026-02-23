@@ -21,8 +21,10 @@ export default function AddToCart({ productId }: { productId: string }) {
     if (session.status == 'authenticated') {
       setIsLoading(true)
       const data = await addToCartAction(productId)
-      data.status == 'success' && toast.success('Product added to cart successfully')
-      setCartData(data)
+      if (data.status == 'success') {
+        toast.success(data.message || 'Product added to cart successfully')
+        setCartData(data)
+      }
       setIsLoading(false)
     } else {
       router.push('/login')

@@ -1,13 +1,14 @@
 'use client'
 import { CartResponse } from "@/interfaces";
-import { createContext, ReactNode, useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
+import { createContext, ReactNode, useEffect, useState, useCallback } from "react";
 
 export const CartContext = createContext<{
   cartData: CartResponse | null,
   setCartData: (value: CartResponse | null) => void,
-  isLoading: Boolean,
+  isLoading: boolean,
   setIsLoading: (value: boolean) => void,
-  getCart: () => void,
+  getCart: (token?: string) => void,
 }>({
   cartData: null,
   setCartData: () => { },
@@ -19,18 +20,37 @@ export const CartContext = createContext<{
 export default function CartContextProvider({ children }: { children: ReactNode }) {
   const [cartData, setCartData] = useState<CartResponse | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  async function getCart() {
+  const { data: session, status } = useSession()
+
+  const getCart = useCallback(async (customToken?: string) => {
+    const token = customToken || (session as any)?.token;
+    if (!token) return;
+
     setIsLoading(true)
-    const response = await fetch('https://ecommerce.routemisr.com/api/v1/cart', {
-      headers: {
-        token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5NDA2ZTkyNGEwYzBmMjZhNzM5MjczZSIsIm5hbWUiOiJNYXJpb2thbWFsIiwicm9sZSI6InVzZXIiLCJpYXQiOjE3NjU4MzAyOTAsImV4cCI6MTc3MzYwNjI5MH0.8vwtj0XUFCHj-_tGIIJKPg2ab_H_8LukoSfd9fM5PmQ',
+    try {
+      const response = await fetch('https://ecommerce.routemisr.com/api/v1/cart', {
+        headers: {
+          token: token,
+        }
+      })
+      if (response.ok) {
+        const data: CartResponse = await response.json()
+        setCartData(data)
       }
-    })
-    const data: CartResponse = await response.json()
-    setCartData(data)
-    setIsLoading(false)
-  }
-  useEffect(() => { getCart() }, [])
+    } catch (error) {
+      console.error("Failed to fetch cart:", error)
+    } finally {
+      setIsLoading(false)
+    }
+  }, [session])
+
+  useEffect(() => {
+    if (status === 'authenticated') {
+      getCart()
+    } else if (status === 'unauthenticated') {
+      setCartData(null)
+    }
+  }, [status, getCart])
   return <CartContext.Provider value={{ cartData, setCartData, isLoading, setIsLoading, getCart }}>
     {children}
   </CartContext.Provider>

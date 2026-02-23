@@ -3,11 +3,9 @@ import React from 'react'
 
 export default function Loading() {
   return (
-   
-      <div className="min-h-screen flex flex-col justify-center items-center">
-       <h1 className='font-bolder text-4xl'>ShopMart</h1>
-        <h1 className='animate-spin'><Loader/></h1>
-      </div>
-    
+    <div className="min-h-screen flex flex-col justify-center items-center">
+      <h1 className='font-bolder text-4xl mb-4'>ShopMart</h1>
+      <div className='animate-spin text-primary'><Loader size={48} /></div>
+    </div>
   )
 }
